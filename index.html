@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="icon" href="linux-logo.png">
+    <style>
+        html, body{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        *{
+            margin: 0%;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <p>Welcome back <span id="username"></span>!</p>
+    <a onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
+    <script>
+        const name = localStorage.getItem('username');
+        if(!name){
+            window.location.href = 'login.html'
+        }
+        document.getElementById('username').textContent = name;
+    </script>
+</body>
+</html>

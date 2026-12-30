@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <link rel="icon" href="linux-logo.png">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        html, body{
+            margin: 0%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #F8FAFC;
+            color: #64748B;
+        }
+        *{
+            margin: 0%;
+        }
+        body:has(dialog[open]){
+            overflow: hidden;
+        }
+        form{
+            margin: 0%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .2rem;
+            width: 75%;
+            max-width: 300px;
+            padding: 30px;
+            justify-content: center;
+            border: solid 1px #64748B;
+            box-shadow: 0 0 10px rgb(141, 141, 141, 0.4);
+            border-radius: 15px;
+        }
+        input:focus{
+            outline: none;
+        }
+        h3{
+            margin: 0%;
+        }
+        p{
+            margin: 2%;
+        }
+        label{
+            align-self: flex-start;
+            margin-left: .5rem;
+        }
+        span{
+            color: #da1414;
+        }
+        form #submit{
+            width: 60%;
+            height: 30px;
+            border: none;
+            color: #f5f7f5;
+            cursor: pointer;
+            border-radius: 5px;
+            background-color: #6366f1;
+        }
+        form #submit:hover{
+            background-color: #4f46e5;
+        }
+        form input{
+            border:  solid 1px #64748B;
+            height: 25px;
+            border-radius: 5px;
+            width: 65%;
+        }
+        #reveal{
+            width: 65%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            border: solid 1px #64748B;
+        }
+        #reveal input{
+            width: 85%;
+            border: none;
+            border-radius: 5px 0 0 5px;
+        }
+        #reveal-btn{
+            margin: 0;
+            width: 15%;
+            cursor: pointer;
+            height: 29px;
+            border: none;
+            border-radius: 0px 5px 5px 0px;
+        }
+        #forgot input{
+            max-width: fit-content;
+            margin-left: .8rem;
+        }
+        #short{
+            margin: 0%;
+            max-width: fit-content;
+            max-height: fit-content;
+            font-size: 75%;
+            align-self: flex-start;
+        }
+        #error{
+            min-width: 70%;
+            max-height: fit-content;
+            display: flex;
+            flex-direction: column;
+            margin: 0%;
+        }
+        #cofirm{
+            margin: 0%;
+            max-width: fit-content;
+            max-height: fit-content;
+            font-size: 75%;
+            align-self: flex-start;
+            border: none;
+        }
+        #popup{
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            overflow: hidden;
+            border: none;
+            background-color: rgb(47, 47, 48, 0.5);
+        }
+        #popup div{
+            border: solid 1px black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: fit-content;
+            height: fit-content;
+            padding: 1rem;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            margin: 0;
+            background-color: #F8FAFC;
+        }
+        #popup h1{
+            margin: 0%;
+        }
+        #popup button{
+            border: none;
+            margin: 9px;
+            background-color: #4c44e7;
+            height: 25px;
+            color: #F8FAFC;
+            width: 70px;
+        }
+        #popup button:focus{
+            outline: none;
+        }
+        #popup button:hover{
+            background-color: #2b2785;
+            cursor: pointer;
+        }
+        #logo{
+            width: 50px;
+            height: 50px;
+            margin: 0%;
+            border-radius: 10px;
+        }
+        #loader{
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            overflow: hidden;
+            border: none;
+            background-color: rgba(102, 102, 156, 0.5);
+        }
+        #loader div{
+            border: solid 1px rgb(58, 57, 57);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: fit-content;
+            height: fit-content;
+            padding: 1rem;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            margin: 0;
+            background-color: #F8FAFC;
+        }
+        .popup{
+            display: none !important;
+        }
+         #spinner{
+            width: 45px;
+            height: 45px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #00c853;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <form id="form">
+        <h3>Sign up</h3>
+        <img id="logo" src="linux-logo.png">
+        <label>First name<span>*</span>:</label>
+        <input required id="fname">
+        <label>Middle name:</label>
+        <input  id="mname">
+        <label>Surname<span>*</span>:</label>
+        <input required id="surname">
+        <label>Username<span>*</span>:</label>
+        <input required id="username">
+        <div id="error">
+            <p id="short"></p>
+        </div>
+        <label>Password<span>*</span>:</label>
+        <div id="reveal">
+            <input required id="password" type="password">
+            <button type="button" onclick="Reveal()" id="reveal-btn">&#128065;</button>
+        </div>
+        <label>Confirm password<span>*</span>:</label>
+        <div id="reveal">
+            <input required id="confirmpass" type="password">
+            <button type="button" onclick="Reveal1()" id="reveal-btn">&#128065;</button>
+        </div>
+        <div id="error">
+            <p id="confirm"></p>
+        </div>
+        
+        <button id="submit" type="submit">Sign up</button>
+        <p>Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+
+    <dialog id="popup">
+        <div>
+            <h1 id="icon"></h1>
+            <p id="text"></p>
+            <button onclick="popup.close()">Close</button>
+        </div>
+    </dialog>
+
+    <div class="popup" id="loader">
+        <div>
+            <span id="spinner"></span>
+        </div>
+    </div>
+
+
+    <script>
+
+        //Supabase initialization
+        const SUPABASE_URL = 'https://thkssinoszfwwtppleff.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable__dTKQYhmkR-5JfcvPCQNkA_56jyA2S1';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        //Reveal password for password input field
+        function Reveal(){
+            const input = document.getElementById('password');
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        //Reveal password for confirm fiel
+        function Reveal1(){
+            const input1 = document.getElementById('confirmpass');
+            input1.type = input1.type === "password" ? "text" : "password";
+        }
+
+        //Popup dialog constants
+        const popup = document.getElementById('popup');
+        const icon = document.getElementById('icon');
+        const text = document.getElementById('text');
+        const loader = document.getElementById('loader')
+
+        icon.textContent =''
+        text.textContent =''
+
+        //Checking username validity
+        document.getElementById('username').addEventListener('input', async()=>{
+            const username = document.getElementById('username').value;
+            document.getElementById('short').textContent = ''
+            if(username.length < 3 && username.length >= 1){
+                document.getElementById('short').style.display = 'block'
+                document.getElementById('short').style.color = '#da1414'
+                document.getElementById('short').innerHTML = "\u2716 Username should be atleast 3 characters"
+                return
+            }
+            else if(username.length >=3){
+                document.getElementById('short').style.display ='block'
+                document.getElementById('short').style.color = 'inherit'
+                document.getElementById('short').textContent = 'Checking...'
+                try{
+                    const{ data, error} = await db
+                    .from("user_data")
+                    .select("*")
+                    .eq("username", username)
+                    .maybeSingle()
+
+                    if(data){
+                        document.getElementById('short').style.display ='block'
+                        document.getElementById('short').style.color = '#da1414'
+                        document.getElementById('short').textContent = '\u2716Username taken'
+                        return
+                    } else{
+                        document.getElementById('short').style.display ='block'
+                        document.getElementById('short').style.color = 'green'
+                        document.getElementById('short').textContent = '\u2714Username valid'
+                    }
+                } catch(error){
+                    console.log("An error occurred: ", error.message)
+                }
+            }
+            else if(username.length < 1){
+                document.getElementById('short').style.display = 'none'
+            }
+        });
+
+
+        const password = document.getElementById('password');
+        const confirmpass = document.getElementById('confirmpass');
+
+        password.addEventListener('input', () => {
+            confirmpass.dispatchEvent(new Event('input'));
+        });
+
+        confirmpass.addEventListener('input', () => {
+            document.getElementById('confirm').textContent = ""
+            document.getElementById('confirm').style.fontSize ='75%'
+            if(password.value == "" && confirmpass.value == ""){
+                document.getElementById('confirm').textContent = ""
+            }
+            else if(password.value !== confirmpass.value) {
+                document.getElementById('confirm').style.color = "#da1414"
+                document.getElementById('confirm').textContent = "\u2716Passwords don't match"
+                return
+            } else {
+                document.getElementById('confirm').style.color = "green"
+                document.getElementById('confirm').textContent = "Passwords match \u2714"
+            }
+        });
+
+
+        //Function Listening form submission
+        document.getElementById('form').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+
+            const fname = document.getElementById('fname').value;
+            const mname = document.getElementById('mname').value;
+            const surname = document.getElementById('surname').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmpass = document.getElementById('confirmpass').value;
+
+
+            if(password !== confirmpass){
+                icon.textContent = "\u2716"
+                text.innerHTML = "Passwords&nbsp;mismatch!"
+                icon.style.color = "#EF4444"
+                text.style.color = "#EF4444"
+
+                popup.showModal();
+                return
+            }
+
+            loader.classList.remove('popup')
+
+            const { error } = await db
+              .from('user_data')
+              .insert([
+                {
+                    first_name: fname,
+                    middle_name: mname,
+                    surname: surname,
+                    username: username,
+                    passwords: password
+                }
+              ]);
+            if(error){
+                loader.classList.add('popup')
+                console.error('Insert failed: '+ error.message)
+                icon.textContent = "\u2716"
+                text.innerHTML = 'Error saving data: ' + error.message
+                icon.style.color = "#EF4444"
+                text.style.color = "#EF4444"
+
+                popup.showModal();
+            } else{
+                loader.classList.add('popup')
+                icon.textContent = "\u2714"
+                text.innerHTML = "Saved&nbsp;succesfully!"
+                icon.style.color = "#10B981"
+                text.style.color = "#10B981"
+
+                popup.showModal();
+                localStorage.setItem('username', username);
+                window.location.href = "index.html"
+            }
+        })
+        
+    </script>
+</body>
+</html>

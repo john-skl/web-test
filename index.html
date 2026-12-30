@@ -73,13 +73,17 @@
             border-radius: 10px;
         }
         #close{
+            text-align: center;
             cursor: pointer;
             border: solid 1px beige;
-            width: fit-content;
+            width: 25px;
             height: fit-content;
             padding: 3px;
             margin-top: 5%;
-            margin-left: 90%;
+            margin-left: 80%;
+        }
+        #logout{
+            color: #da1414;
         }
     </style>
 </head>
@@ -98,7 +102,7 @@
                 <img src="linux-logo.png">
                 <p>Your memories matter</p>
             </div>
-            <a onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
+            <a id="logout" onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
         </div>
     </div>
     

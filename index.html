@@ -47,7 +47,10 @@
             background-color: rgb(35, 35, 36, 0.2);
             inset: 0;
         }
-        #side-bar div{
+        #side-bar #side{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             height: 100vh;
             width: 50%;
             max-width: 250px;
@@ -55,6 +58,19 @@
             left: 0;
             top: 0;
             background-color: #2e2d2d;
+        }
+        #side div{
+            width: 100%;
+            height: fit-content;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+        }
+        #side-bar img{
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
         }
         #close{
             cursor: pointer;
@@ -76,8 +92,12 @@
     </div>
 
     <div id="side-bar" class="side-bar">
-        <div>
+        <div id="side">
             <p id="close" onclick="closeSidebar()">X</p>
+            <div>
+                <img src="linux-logo.png">
+                <p>Your memories matter</p>
+            </div>
             <a onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
         </div>
     </div>

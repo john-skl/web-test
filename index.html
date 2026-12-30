@@ -13,22 +13,93 @@
             width: 100vw;
             min-height: 100vh;
             overflow-x: hidden;
+            margin: 0;
         }
         *{
             margin: 0%;
             box-sizing: border-box;
         }
+        .menu{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            position: fixed;
+            left: 1.2rem;
+            top: 1.0rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+        .menu div{
+            border: solid 1px black;
+            width: 20px;
+        }
+        .side-bar{
+            display: none !important;
+        }
+        #side-bar{
+            color: beige;
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: rgb(35, 35, 36, 0.2);
+            inset: 0;
+        }
+        #side-bar div{
+            height: 100vh;
+            width: 50%;
+            max-width: 250px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            background-color: #2e2d2d;
+        }
+        #close{
+            cursor: pointer;
+            border: solid 1px beige;
+            width: fit-content;
+            height: fit-content;
+            padding: 3px;
+            margin-top: 5%;
+            margin-left: 90%;
+        }
     </style>
 </head>
 <body>
     <p>Welcome back <span id="username"></span>!</p>
-    <a onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
+    <div onclick="openSidebar()" class="menu">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+
+    <div id="side-bar" class="side-bar">
+        <div>
+            <p id="close" onclick="closeSidebar()">X</p>
+            <a onclick="localStorage.setItem('username', '')" href="login.html">&#8612;Logout</a>
+        </div>
+    </div>
+    
     <script>
         const name = localStorage.getItem('username');
         if(!name){
             window.location.href = 'login.html'
         }
         document.getElementById('username').textContent = name;
+
+        //Sidebar
+
+        const sidebar = document.getElementById('side-bar');
+
+        function openSidebar(){
+    
+            sidebar.classList.remove('side-bar')
+        }
+        function closeSidebar(){
+            sidebar.classList.add('side-bar')
+        }
     </script>
 </body>
 </html>

@@ -106,6 +106,7 @@
             position: fixed;
             right: 20px;
             top: 1.1rem;
+            cursor: pointer;
         }
         #profile-edit{
             position: fixed;
@@ -133,6 +134,26 @@
             padding: 5px;
             border-radius: 25px;
             cursor: pointer;
+        }
+        #viewer img{
+            position: absolute !important;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            object-position: center;
+        }
+        #viewer{
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            inset: 0;
+            background-color: rgb(27, 27, 27, 0.5);
+        }
+        .viewer{
+            display: none;
         }
     </style>
 </head>
@@ -163,13 +184,22 @@
     <!--The body-->
     <div class="main">
         <h2 style="color: green; padding-top: 2rem;">Welcome back <span id="username"></span>!</h2>
-        <img id="profile" src="github-logo.png">
+        <img onclick="Viewer()" id="profile" src="github-logo.png">
         <div onclick="Upload()" id="profile-edit">&#8744;</div>
         <label for="upload" id="upload-btn" class="upload-btn">Edit profile</label>
         <input id="upload" class="upload" type="file" accept="image/*" hidden>
     </div>
+
+    <!--Profile Viewer-->
+    <div onclick="viewerDiv.classList.add('viewer')" id="viewer" class="viewer">
+        <img onclick="viewerDiv.classList.add('viewer')" id="view-profile" src="">
+    </div>
     
     <script>
+        const viewerDiv = document.getElementById('viewer');
+        const viewerImg = document.getElementById('view-profile')
+
+        viewerImg.src = "github-logo.png"
         const name = localStorage.getItem('username');
         if(!name){
             window.location.href = 'login.html'
@@ -218,6 +248,12 @@
                 return
             }
         })
+
+        //Profile Viewer
+        function Viewer(){
+            viewerImg.src =savedPhoto;
+            viewerDiv.classList.remove('viewer')
+        }
     </script>
 </body>
 </html>

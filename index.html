@@ -191,8 +191,8 @@
     </div>
 
     <!--Profile Viewer-->
-    <div onclick="viewerDiv.classList.add('viewer')" id="viewer" class="viewer">
-        <img onclick="viewerDiv.classList.add('viewer')" id="view-profile" src="">
+    <div id="viewer" class="viewer">
+        <img id="view-profile" src="">
     </div>
     
     <script>
@@ -200,6 +200,32 @@
         const viewerImg = document.getElementById('view-profile')
 
         viewerImg.src = "github-logo.png"
+
+        /*viewerDiv.addEventListener('click', function(e){
+            const box = viewerImg.getBoundingClientRect();
+
+            const insideImage =
+            e.clientX >= box.left &&
+            e.clientX <= box.right &&
+            e.clientY >= box.top &&
+            e.clientY <= box.bottom;
+
+            if(!insideImage){
+                viewerDiv.classList.add("viewer")
+            }
+            
+        })*/
+
+        viewerDiv.addEventListener('click', function(e){
+            viewerDiv.classList.add("viewer")
+            
+        })
+        viewerImg.addEventListener('click', function(e){
+           e.stopPropagation();
+        })
+
+    
+        
         const name = localStorage.getItem('username');
         if(!name){
             window.location.href = 'login.html'
@@ -230,6 +256,7 @@
 
         if(savedPhoto){
             profileImg.src = savedPhoto;
+            viewerImg.src =savedPhoto;
         }
 
         profileInput.addEventListener('change', function(){
@@ -241,6 +268,7 @@
                     profileImg.src = e.target.result;
                     localStorage.setItem('profilePic', e.target.result);
                     editPhoto.classList.add('upload-btn')
+                    window.location.href = "index.html"
                 }
                 reader.readAsDataURL(file);
             } else{
@@ -251,7 +279,6 @@
 
         //Profile Viewer
         function Viewer(){
-            viewerImg.src =savedPhoto;
             viewerDiv.classList.remove('viewer')
         }
     </script>

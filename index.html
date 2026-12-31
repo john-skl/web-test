@@ -141,8 +141,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 300px;
-            height: 300px;
+            width: 400px;
+            height: 400px;
             object-fit: cover;
             object-position: center;
         }
@@ -202,6 +202,11 @@
         const SUPABASE_KEY = 'sb_publishable__dTKQYhmkR-5JfcvPCQNkA_56jyA2S1';
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+        const viewerDiv = document.getElementById('viewer');
+        const viewerImg = document.getElementById('view-profile')
+
+        viewerImg.src = "profile-logo.png"
+
         async function updateProfile() {
             const { data: currentUser, error } = await db
                 .from('user_data')
@@ -221,11 +226,7 @@
         }
 
         //Profile viewer
-        const viewerDiv = document.getElementById('viewer');
-        const viewerImg = document.getElementById('view-profile')
         
-
-        viewerImg.src = "github-logo.png"
 
         viewerDiv.addEventListener('click', function(e){
             viewerDiv.classList.add("viewer")

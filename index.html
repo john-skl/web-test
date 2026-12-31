@@ -185,7 +185,7 @@
     <!--The body-->
     <div class="main">
         <h2 style="color: green; padding-top: 2rem;">Welcome back <span id="username"></span>!</h2>
-        <img onclick="Viewer()" id="profile" src="github-logo.png">
+        <img onclick="Viewer()" id="profile" src="profile-logo.png">
         <div onclick="Upload()" id="profile-edit">&#8744;</div>
         <label for="upload" id="upload-btn" class="upload-btn">Edit profile</label>
         <input id="upload" class="upload" type="file" accept="image/*" hidden>
@@ -311,9 +311,10 @@
             const {data} = db.storage
               .from('avatars')
               .getPublicUrl(filePath)
+            const avatarUrl = `${data.publicUrl}?t=${Date.now()}`
 
             const { error: saveError } = await db.from('user_data')
-              .update({ avatar_url: data.publicUrl })
+              .update({ avatar_url: avatarUrl })
               .eq('id', currentUser.id)
 
             if(saveError){
@@ -321,8 +322,8 @@
                 return
             }
 
-            profileImg.src = data.publicUrl
-            viewerImg.src = data.publicUrl
+            profileImg.src = avatarUrl
+            viewerImg.src = avatarUrl
             alert("Saved successfully")
             window.location.href = "index.html"
 

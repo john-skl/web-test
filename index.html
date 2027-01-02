@@ -189,7 +189,15 @@
         <div onclick="Upload()" id="profile-edit">&#8744;</div>
         <label for="upload" id="upload-btn" class="upload-btn">Edit profile</label>
         <input id="upload" class="upload" type="file" accept="image/*" hidden>
+        <div class="photo-holder"></div>
+        <div class="photo-display">
+            <label for="main-inputPhotos" id="main-choose-btn">choose photos</label>
+            <input type="file" multiple accept="image/*" id="main-inputPhotos" hidden>
+            <button onClick="uploadMainPhotos()" id="main-upload-btn">Upload photos</button>
+            <div id="photoGrid"></div>
+        </div>
     </div>
+    
 
     <!--Profile Viewer-->
     <div id="viewer" class="viewer">
@@ -225,9 +233,124 @@
             }
         }
 
-        //Profile viewer
-        
+        async function getCurrentUser(){
+            if(!name) return null
 
+            const { data, error } = await db
+                .from('user_data')
+                .select('id')
+                .eq('username', name)
+                .single()
+
+            if(error){
+                console.error('Could not load current user:', error.message)
+                return null
+            }
+            return data
+        }
+
+        //Photos Upload function
+        async function uploadMainPhotos(){
+            const currentUser = await getCurrentUser()
+            if(!currentUser) return alert("No user detected")
+
+            const files = Array.from(document.getElementById('main-inputPhotos').files)
+            if(!files.length){
+                alert('No photos selected to upload.')
+                return
+            }
+
+            let uploaded = 0
+            let failed = 0
+            const batchSize = 4
+
+            for(let start = 0; start < files.length; start += batchSize){
+                const batch = files.slice(start, start + batchSize)
+                const results = await Promise.all(batch.map(async (file, batchIndex) => {
+                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+                    const filePath = `${currentUser.id}/${Date.now()}_${start + batchIndex}_${safeName}`
+
+                    const { error: uploadError } = await db
+                        .storage
+                        .from("photos")
+                        .upload(filePath, file)
+
+                    if(uploadError){
+                        return { success: false, message: `${file.name}: ${uploadError.message}` }
+                    }
+
+                    const { data } = db.storage.from("photos").getPublicUrl(filePath)
+                    const { error: insertError } = await db.from('photos').insert({
+                        user_id: currentUser.id,
+                        file_name: file.name,
+                        file_url: data.publicUrl
+                    })
+
+                    if(insertError){
+                        return { success: false, message: `${file.name}: ${insertError.message}` }
+                    }
+                    return { success: true }
+                }))
+
+                results.forEach(result => {
+                    if(result.success) uploaded++
+                    else{
+                        failed++
+                        console.error(result.message)
+                    }
+                })
+            }
+
+            if(uploaded === files.length){
+                alert("Uploaded successfully")
+            }else{
+                alert(`Uploaded ${uploaded} photo(s); ${failed} failed.`
+                    + (failed ? ' Check the console for details.' : ''))
+            }
+
+            await loadPhotos()
+        }
+
+        //load the photos in dashboard
+        async function loadPhotos(){
+            const currentUser = await getCurrentUser()
+            const grid = document.getElementById('photoGrid')
+
+            if(!currentUser){
+                grid.textContent = 'Could not load photos.'
+                return
+            }
+
+            const { data: photos, error } = await db
+                .from('photos')
+                .select("file_url")
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false })
+                .limit(100)
+
+            if(error){
+                console.error('Could not load photos:', error.message)
+                grid.textContent = 'Could not load photos.'
+                return
+            }
+
+            grid.replaceChildren()
+            for(const photo of photos || []){
+                if(!photo.file_url) continue
+
+                const img = document.createElement('img')
+                img.src = photo.file_url
+                img.loading = 'lazy'
+                img.alt = 'Uploaded photo'
+                img.style.width = '150px'
+                img.style.height = '150px'
+                img.style.objectFit = 'cover'
+                img.style.borderRadius = '10px'
+                grid.appendChild(img)
+            }
+        }
+
+        //Profile viewer
         viewerDiv.addEventListener('click', function(e){
             viewerDiv.classList.add("viewer")
             
@@ -243,6 +366,7 @@
             window.location.href = 'login.html'
         }
         document.getElementById('username').textContent = name;
+        loadPhotos();
 
         //Sidebar
 
